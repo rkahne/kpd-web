@@ -1,15 +1,18 @@
 # Kentucky Political Data — web app
 
-The replacement for the Shiny app in `R/`. The Shiny app keeps running in
-production until each tab here reaches parity.
+The replacement for the golem/Shiny app in the `ky-political-data-app` repo
+(split out of that repo's `web/` folder, history kept). The Shiny app keeps
+running in production until each tab here reaches parity. Both apps read the
+same `kypolitics` Postgres/PostGIS database.
 
 ```
-web/
-  api/       FastAPI (Python) — JSON + vector tiles straight from Postgres/PostGIS
-  frontend/  SvelteKit 3 + MapLibre GL — static SPA, talks only to /api
+api/       FastAPI (Python) — JSON + vector tiles straight from Postgres/PostGIS
+frontend/  SvelteKit 3 + MapLibre GL — static SPA, talks only to /api
 ```
 
-R stays responsible for **data prep** (`ky-political-data-app/data-raw/`, `ky-political-data-app/R/utils_office.R`). The API
+The R repo stays responsible for **data prep** (`ky-political-data-app/data-raw/`,
+`ky-political-data-app/R/utils_office.R`); every loader and the auth schema live
+there. The API
 reads the tables it builds (`race_lookup`, `primary_party_lookup`, ...) and never
 re-implements the office classification.
 
