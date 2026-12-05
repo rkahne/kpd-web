@@ -27,14 +27,15 @@ re-implements the office classification.
 
 ## Run locally
 
-Open the SSH tunnel first (Postgres on `127.0.0.1:5433`):
+The API needs the Postgres/PostGIS database on `127.0.0.1:5433`; in development
+that's an SSH tunnel to the database server:
 
 ```sh
-# live PG17 primary (<database-server>). <retired-server> is the retired PG13 server.
 ssh -L 127.0.0.1:5433:127.0.0.1:5432 <user>@<database-server> -N
 ```
 
-API (reads the same Windows keyring entry as the R app, `kypolitics_db`):
+API (in dev, reads the database password from the same Windows Credential
+Manager entry as the R app, or set `KPD_DATABASE_URL`):
 
 ```sh
 cd api
@@ -60,7 +61,7 @@ Environment variables, or `api/.env`:
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `KPD_DATABASE_URL` | unset | Production: e.g. `postgresql:///kypolitics?host=/var/run/postgresql&user=shiny_app`. Unset = dev tunnel + keyring. |
+| `KPD_DATABASE_URL` | unset | Production: e.g. `postgresql:///<dbname>?host=/var/run/postgresql&user=<role>`. Unset = dev tunnel + keyring. |
 | `KPD_CORS_ORIGINS` | Vite dev origins | Only needed if the frontend is served from another origin. |
 
 ## Production (planned)
