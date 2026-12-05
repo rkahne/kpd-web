@@ -1,4 +1,4 @@
-// Typed client for /api/fundraising (see web/api/app/routers/fundraising.py).
+// Typed client for /api/fundraising (see api/app/routers/fundraising.py).
 
 type Fetch = typeof fetch;
 

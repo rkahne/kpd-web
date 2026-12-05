@@ -1,6 +1,6 @@
 """Manage app accounts from the command line (shared with kpd_shiny).
 
-Run from web/api with the SSH tunnel to the live server open:
+Run from api with the SSH tunnel to the live server open:
     .venv/Scripts/python manage_users.py list
     .venv/Scripts/python manage_users.py set-password <username>
     .venv/Scripts/python manage_users.py create-admin <username>

@@ -1,4 +1,4 @@
-// Typed client for /api/legislation (see web/api/app/routers/legislation.py).
+// Typed client for /api/legislation (see api/app/routers/legislation.py).
 
 type Fetch = typeof fetch;
 

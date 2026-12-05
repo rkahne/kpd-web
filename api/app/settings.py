@@ -1,4 +1,4 @@
-"""Runtime configuration, read from environment variables (or web/api/.env)."""
+"""Runtime configuration, read from environment variables (or api/.env)."""
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 

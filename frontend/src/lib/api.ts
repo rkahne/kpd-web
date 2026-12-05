@@ -1,4 +1,4 @@
-// Typed client for the FastAPI backend (web/api).
+// Typed client for the FastAPI backend (api).
 
 export type Election = 'general' | 'primary';
 export type Level = 'county' | 'precinct';

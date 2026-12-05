@@ -1,4 +1,4 @@
-"""Map fill colors -- a port of pol_pal_xl() from R/mod_elections.R.
+"""Map fill colors -- a port of pol_pal_xl() from ky-political-data-app/R/mod_elections.R.
 
 Hue encodes the winning party (or, in primaries / nonpartisan races, the
 candidate's slot IND1-IND4); darkness encodes the winning share. The

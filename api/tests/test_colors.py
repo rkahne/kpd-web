@@ -3,7 +3,7 @@ import pytest
 from app.colors import NO_COLOR, fill_color
 
 # Reference values from R: grDevices::colorRamp(ramp, space = "Lab") at
-# t = clamp((share - 0.5) / 0.35), i.e. pol_pal_xl() in R/mod_elections.R.
+# t = clamp((share - 0.5) / 0.35), i.e. pol_pal_xl() in ky-political-data-app/R/mod_elections.R.
 R_REFERENCE = [
     ("REP", 0.4, "#fff4f0"),
     ("REP", 0.55, "#fedfd2"),

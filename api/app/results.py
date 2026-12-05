@@ -1,6 +1,6 @@
 """Turn raw election_data rows into candidate totals and per-unit winners.
 
-Ports the draw / table logic of R/mod_elections.R:
+Ports the draw / table logic of ky-political-data-app/R/mod_elections.R:
   * winner per unit (county or precinct) = top vote-getter; an exact tie for
     first is reported as "Tie" and left uncolored
   * winning share = winner's votes / all votes in the unit

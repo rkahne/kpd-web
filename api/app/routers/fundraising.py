@@ -22,7 +22,7 @@ def _zip_lookup() -> dict[str, str]:
 
 
 def _office_levels() -> dict[str, dict]:
-    """office_sought -> {office_level, office}; built by data-raw/load_kref.R."""
+    """office_sought -> {office_level, office}; built by ky-political-data-app/data-raw/load_kref.R."""
     try:
         rows = fetch_all("SELECT office_sought, office_level, office FROM fundraising_office_lookup")
     except errors.UndefinedTable:
@@ -44,7 +44,7 @@ def elections() -> list[dict]:
 
 
 def _ie_rows(sql: str, params: dict) -> list[dict]:
-    """Query an IE table; empty if data-raw/load_kref_ie.R hasn't created it yet."""
+    """Query an IE table; empty if ky-political-data-app/data-raw/load_kref_ie.R hasn't created it yet."""
     try:
         return fetch_all(sql, params)
     except errors.UndefinedTable:

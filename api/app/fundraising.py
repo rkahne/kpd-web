@@ -1,6 +1,6 @@
 """Pure helpers for the Fundraising endpoints (no DB access; unit-tested).
 
-Ports the summary / chart logic of R/mod_fundraising.R.
+Ports the summary / chart logic of ky-political-data-app/R/mod_fundraising.R.
 """
 
 import re

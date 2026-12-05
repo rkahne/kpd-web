@@ -1,7 +1,7 @@
 """Account administration: create users, reset passwords, assign features and districts.
 
 Admins only. Writes need the API's DB role to have write access to the three
-auth tables (data-raw/auth_schema.sql).
+auth tables (ky-political-data-app/data-raw/auth_schema.sql).
 """
 
 from functools import wraps
@@ -68,7 +68,7 @@ def _writable(fn):
             return fn(*args, **kwargs)
         except errors.InsufficientPrivilege:
             raise HTTPException(503, "The database account can't modify users yet. "
-                                     "Apply data-raw/auth_schema.sql as the table owner.")
+                                     "Apply ky-political-data-app/data-raw/auth_schema.sql as the table owner.")
     return wrapper
 
 

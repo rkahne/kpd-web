@@ -1,9 +1,9 @@
 """Grouped / sorted race choices -- a port of group_office_choices(),
-build_election_choices() and build_primary_choices() (R/utils_office.R,
-R/mod_elections.R).
+build_election_choices() and build_primary_choices() (ky-political-data-app/R/utils_office.R,
+ky-political-data-app/R/mod_elections.R).
 
 Classification itself is NOT re-implemented here: races are classified offline
-by R/utils_office.R into the `race_lookup` table, which this module joins to.
+by ky-political-data-app/R/utils_office.R into the `race_lookup` table, which this module joins to.
 """
 
 import re

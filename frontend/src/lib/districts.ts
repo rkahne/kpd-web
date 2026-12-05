@@ -1,4 +1,4 @@
-// Client for /api/districts (sign-in required; see web/api/app/routers/districts.py).
+// Client for /api/districts (sign-in required; see api/app/routers/districts.py).
 import { authedCall } from '#lib/auth.svelte.ts';
 import type { RaceGroup, Results } from '#lib/api.ts';
 

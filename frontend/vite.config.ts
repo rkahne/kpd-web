@@ -9,7 +9,7 @@ export default defineConfig({
 		sveltekit({ adapter: adapter({ fallback: '200.html' }) })
 	],
 	server: {
-		// Dev: forward API + tile requests to uvicorn (web/api)
+		// Dev: forward API + tile requests to uvicorn (api)
 		proxy: { '/api': 'http://127.0.0.1:8000' }
 	}
 });
