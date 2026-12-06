@@ -40,3 +40,19 @@ def test_matches_r_colorramp(code, share, expected):
 @pytest.mark.parametrize("code", [None, "IND5", "Tie", "LIB"])
 def test_uncolored_codes(code):
     assert fill_color(code, 0.9) == NO_COLOR
+
+
+def test_share_scale_is_relative_to_the_race():
+    from app.colors import share_scale
+    lo, hi = share_scale([0.30 + i * 0.002 for i in range(100)])  # five-way race, winners 30-50%
+    assert 0.30 < lo < 0.32 and 0.48 < hi < 0.50
+    lo, hi = share_scale([1.0] * 20)  # uncontested: no fake contrast
+    assert (lo, hi) == (0.9, 1.0)
+    assert share_scale([]) == (0.5, 0.85)
+
+
+def test_relative_fill_uses_the_whole_ramp_with_a_visible_floor():
+    from app.colors import RELATIVE_FLOOR, ramp
+    assert fill_color("IND1", 0.31, 0.31, 0.50, RELATIVE_FLOOR) == ramp("IND1", RELATIVE_FLOOR)
+    assert fill_color("IND1", 0.55, 0.31, 0.50, RELATIVE_FLOOR) == ramp("IND1", 1.0)
+    assert fill_color("IND1", 0.31, 0.31, 0.50, RELATIVE_FLOOR) != fill_color("IND1", 0.40, 0.31, 0.50, RELATIVE_FLOOR)

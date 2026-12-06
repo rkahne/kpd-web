@@ -2,7 +2,9 @@
 
 Hue encodes the winning party (or, in primaries / nonpartisan races, the
 candidate's slot IND1-IND4); darkness encodes the winning share. The
-competitive range 50% -> 85% spans the whole ramp and bigger wins saturate.
+default range is 50% -> 85% (pol_pal_xl); maps use a range relative to the race
+(share_scale: 5th-95th percentile of winning shares) so close multi-candidate
+races get the whole ramp too.
 Ramps are interpolated in CIELAB like grDevices::colorRamp(space = "Lab").
 """
 
@@ -70,9 +72,37 @@ def ramp(code: str, t: float) -> str:
     return lab_to_hex(tuple(a[k] + (b[k] - a[k]) * frac for k in range(3)))
 
 
-def fill_color(code: str | None, share: float | None) -> str:
-    """Fill for a unit won by `code` with `share` of the vote (pol_pal_xl)."""
+def fill_color(code: str | None, share: float | None,
+               lo: float = SCALE_LO, hi: float = SCALE_HI, floor: float = 0.0) -> str:
+    """Fill for a unit won by `code` with `share` of the vote.
+
+    With the defaults this is pol_pal_xl (fixed 50% -> 85%). Maps pass a
+    per-race `lo`/`hi` (see share_scale) and a `floor` so the weakest wins
+    still get a visible tint instead of the ramp's near-white first stop.
+    """
     if code not in RAMPS:
         return NO_COLOR
-    t = 0.0 if share is None else (share - SCALE_LO) / (SCALE_HI - SCALE_LO)
-    return ramp(code, t)
+    t = 0.0 if share is None else (share - lo) / (hi - lo)
+    t = min(max(t, 0.0), 1.0)
+    return ramp(code, floor + (1 - floor) * t)
+
+
+# Relative scale: the 5th-95th percentile of the winning shares on one map, so a
+# five-way race won with 30-45% uses the whole ramp just like a 55-85% race.
+RELATIVE_FLOOR = 0.2
+MIN_SPAN = 0.1
+
+
+def share_scale(shares: list[float]) -> tuple[float, float]:
+    """(lo, hi) winning-share range for one map's color ramp."""
+    s = sorted(x for x in shares if x is not None)
+    if not s:
+        return SCALE_LO, SCALE_HI
+    q = lambda p: s[round(p * (len(s) - 1))]  # noqa: E731
+    lo, hi = q(0.05), q(0.95)
+    if hi - lo < MIN_SPAN:  # near-uniform results (e.g. uncontested): don't amplify noise
+        mid = (lo + hi) / 2
+        lo, hi = mid - MIN_SPAN / 2, mid + MIN_SPAN / 2
+        if hi > 1:
+            lo, hi = 1 - MIN_SPAN, 1.0
+    return lo, hi

@@ -26,6 +26,12 @@
 	let level = $state<Level>('precinct');
 	let counties = $state<string[]>([]);
 	let results = $state<Results | null>(null);
+	const shareRange = $derived.by(() => {
+		const s = results?.scale?.[level];
+		if (!s) return '';
+		const p = (v: number) => `${Math.round(v * 100)}%`;
+		return `${s.lo <= 0 ? '' : '≤'}${p(s.lo)} → ${s.hi >= 1 ? p(1) : `${p(s.hi)}+`}`;
+	});
 	let countyGeo = $state<CountyCollection | null>(null);
 	let loadingRaces = $state(false);
 	let loadingResults = $state(false);
@@ -245,7 +251,9 @@
 		{#if loadingResults || loadingRaces}
 			<div class="loading" role="status">Loading…</div>
 		{/if}
-		<div class="legend">Darker shade = larger winning share (50% → 85%+). Hover or tap for details.</div>
+		<div class="legend">
+			Darker shade = larger winning share{#if shareRange}&nbsp;({shareRange}){/if}, scaled to this race. Hover or tap for details.
+		</div>
 	</section>
 </div>
 

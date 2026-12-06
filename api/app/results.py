@@ -12,7 +12,7 @@ Ports the draw / table logic of ky-political-data-app/R/mod_elections.R:
 from collections import defaultdict
 from collections.abc import Iterable
 
-from .colors import RAMPS, fill_color, ramp
+from .colors import RAMPS, RELATIVE_FLOOR, fill_color, ramp, share_scale
 
 TIE = "Tie"
 
@@ -59,8 +59,16 @@ def unit_winners(groups: Iterable[tuple[str, dict[str, int]]], codes: dict[str, 
             winner = leaders[0]
             code, share = codes.get(winner), top / total
         out.append({"id": unit, "total": total, "winner": winner, "code": code,
-                    "share": share, "fill": fill_color(code, share), "votes": votes})
+                    "share": share, "votes": votes})
     return out
+
+
+def apply_fills(units: list[dict]) -> dict:
+    """Color units on a scale relative to this map's winning shares; returns the scale."""
+    lo, hi = share_scale([u["share"] for u in units if u["code"] in RAMPS])
+    for u in units:
+        u["fill"] = fill_color(u["code"], u["share"], lo, hi, RELATIVE_FLOOR)
+    return {"lo": lo, "hi": hi}
 
 
 def summarize(rows: list[dict], primary: bool, county_fips: dict[str, str]) -> dict:
@@ -88,4 +96,6 @@ def summarize(rows: list[dict], primary: bool, county_fips: dict[str, str]) -> d
     for p in precincts:
         p.update(precinct_meta[p["id"]])
 
-    return {"candidates": candidate_totals(rows, codes), "counties": counties, "precincts": precincts}
+    scale = {"county": apply_fills(counties), "precinct": apply_fills(precincts)}
+    return {"candidates": candidate_totals(rows, codes), "counties": counties, "precincts": precincts,
+            "scale": scale}

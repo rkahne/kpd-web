@@ -61,6 +61,8 @@ export interface Results {
 	precincts: PrecinctUnit[];
 	all_counties: string[];
 	precinct_layer: string;
+	/** Winning-share range each map level's color ramp spans (relative to this race) */
+	scale: Record<Level, { lo: number; hi: number }>;
 }
 
 export interface CountyFeature {
