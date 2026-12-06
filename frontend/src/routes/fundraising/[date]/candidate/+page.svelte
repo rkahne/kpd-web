@@ -114,7 +114,7 @@
 {#if d.outside?.length}
 	<section class="card outside">
 		<h2>Outside spending in this race</h2>
-		<p class="muted small">Independent expenditures reported to KREF that name {d.name}</p>
+		<p class="muted small">Independent expenditures reported to KREF for or against any candidate in this race</p>
 		<table class="list-table">
 			<thead><tr><th>Group</th><th>Position</th><th class="num">Amount</th><th class="num">Reports</th></tr></thead>
 			<tbody>
