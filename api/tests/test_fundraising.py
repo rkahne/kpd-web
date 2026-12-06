@@ -77,3 +77,15 @@ def test_ie_by_candidate_sums_by_position():
             {"candidate_name": "A B", "office": "X", "election_date": date(2026, 11, 3), "support_oppose": "Opposed", "amount": 1}]
     out = fr.ie_by_candidate(rows)
     assert [(o["position"], o["amount"], o["reports"]) for o in out] == [("Supported", 15, 2), ("Opposed", 1, 1)]
+
+
+def test_top_contributors_merges_same_name_and_place():
+    # Same organization filed once with from_organization_name and once as a name + address
+    rows = [
+        {"from_organization_name": "JEFFERSON COUNTY TEACHERS ASSN", "contribution_type": "OTHER", "amount": 100,
+         "city": "LOUISVILLE", "state": "KY"},
+        {"from_organization_name": None, "contributor_first_name": None, "contributor_last_name": "JEFFERSON COUNTY TEACHERS ASSN",
+         "address1": "1 MAIN ST", "contribution_type": "OTHER", "amount": 50, "city": "Louisville", "state": "KY"},
+    ]
+    out = fr.top_contributors(rows)
+    assert [(t["amount"], t["contributions"]) for t in out] == [(150, 2)]

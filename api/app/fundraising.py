@@ -153,12 +153,15 @@ def by_state(contribs: list[dict]) -> list[dict]:
 
 
 def top_contributors(contribs: list[dict], n: int = 15) -> list[dict]:
+    """Largest donors by total. Grouped by the name as displayed + city/state, not
+    contributor_key: an organization filed once under its org name and once as a
+    person-style name (JCTA, 2026) would otherwise be listed twice."""
     totals: dict[str, dict] = {}
     for r in contribs:
         name = contributor_name(r)
-        k = contributor_key(r)
-        if not k or r.get("contribution_type") in ("UNITEMIZED", "ANONYMOUS", "INTEREST"):
+        if not name or not contributor_key(r) or r.get("contribution_type") in ("UNITEMIZED", "ANONYMOUS", "INTEREST"):
             continue
+        k = "|".join(" ".join(str(x or "").upper().split()) for x in (name, r.get("city"), r.get("state")))
         t = totals.setdefault(k, {"name": name, "type": r.get("contribution_type"), "amount": 0.0,
                                   "contributions": 0, "city": r.get("city"), "state": r.get("state")})
         t["amount"] += r["amount"] or 0

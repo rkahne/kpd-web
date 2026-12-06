@@ -120,7 +120,7 @@
 		<section class="card">
 			<h2>Top contributors</h2>
 			<ol class="top">
-				{#each g.top_contributors.slice(0, 12) as t (t.name)}
+				{#each g.top_contributors.slice(0, 12) as t, i (i)}
 					<li>
 						<span>{t.name}<span class="muted small">&nbsp;· {TYPE_LABEL[t.type] ?? t.type}{t.city ? `, ${titleCase(t.city)}` : ''}{t.state && t.state !== 'KY' ? ` ${t.state}` : ''}</span></span>
 						<span class="num">{fmtMoney(t.amount)}</span>
@@ -133,7 +133,7 @@
 	<section class="card" class:span2={!reportsReceipts}>
 		<h2>Where the money went</h2>
 		<ol class="top">
-			{#each g.top_recipients.slice(0, 12) as r (r.recipient)}
+			{#each g.top_recipients.slice(0, 12) as r, i (i)}
 				<li>
 					<span>{r.recipient}<span class="muted small">&nbsp;· {r.payments} payment{r.payments > 1 ? 's' : ''}</span></span>
 					<span class="num">{fmtMoney(r.amount)}</span>

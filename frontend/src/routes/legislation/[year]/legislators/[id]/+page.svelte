@@ -88,7 +88,7 @@
 		<table class="list-table">
 			<thead><tr><th class="c-bill">Bill</th><th>Title &amp; last action</th><th class="c-vote">Passed</th></tr></thead>
 			<tbody>
-				{#each sponsored as s (s.bill_num)}
+				{#each sponsored as s, i (i)}
 					<tr>
 						<td class="c-bill"><a href="/legislation/{data.year}/bills/{billSlug(s.bill_num)}">{fmtBill(s.bill_num)}</a>{s.chief ? ' ★' : ''}</td>
 						<td>

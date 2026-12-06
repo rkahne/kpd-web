@@ -73,7 +73,7 @@
 	<section class="card">
 		<h2>Top contributors</h2>
 		<ol class="top">
-			{#each d.top_contributors.slice(0, 10) as t (t.name)}
+			{#each d.top_contributors.slice(0, 10) as t, i (i)}
 				<li>
 					<span class="name">{t.name}<span class="muted small">&nbsp;· {TYPE_LABEL[t.type] ?? t.type}{t.city ? `, ${titleCase(t.city)}` : ''}</span></span>
 					<span class="num">{fmtMoney(t.amount)}</span>
