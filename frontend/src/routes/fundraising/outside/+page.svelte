@@ -9,9 +9,15 @@
 	let type = $state<'all' | 'ie' | 'other'>('all');
 	const YEARS = [2026, 2025, 2024, 2023];
 
-	// Column sort; null keeps the API's order (largest of raised / spent / IE first)
-	type SortKey = 'committee' | 'raised' | 'spent' | 'ie_support' | 'ie_oppose';
-	let sortKey = $state<SortKey | null>(null);
+	type Group = (typeof data.groups)[number];
+	/** A group's finance-report spending and its IE reports mostly cover the same
+	 *  money (filed twice, on different schedules), so the estimate is the larger
+	 *  of the two, never the sum. National groups file only IE reports. */
+	const total = (g: Group) => Math.max(g.spent, g.ie_support + g.ie_oppose);
+
+	type SortKey = 'committee' | 'raised' | 'total' | 'spent' | 'ie_support' | 'ie_oppose';
+	const val = (g: Group, k: Exclude<SortKey, 'committee'>) => (k === 'total' ? total(g) : g[k]);
+	let sortKey = $state<SortKey>('total');
 	let sortDesc = $state(true);
 	function sortBy(key: SortKey) {
 		if (sortKey === key) sortDesc = !sortDesc;
@@ -30,18 +36,17 @@
 				(type === 'all' || (type === 'ie') === g.committee_type.startsWith('Independent'))
 		);
 		const k = sortKey;
-		if (!k) return out;
 		return out.sort((a, b) => {
-			const c = k === 'committee' ? a.committee.localeCompare(b.committee) : a[k] - b[k];
+			const c = k === 'committee' ? a.committee.localeCompare(b.committee) : val(a, k) - val(b, k);
 			return sortDesc ? -c : c;
 		});
 	});
 	const totals = $derived({
 		raised: data.groups.reduce((n, g) => n + g.raised, 0),
-		spent: data.groups.reduce((n, g) => n + g.spent, 0),
+		total: data.groups.reduce((n, g) => n + total(g), 0),
 		ie: data.groups.reduce((n, g) => n + g.ie_support + g.ie_oppose, 0)
 	});
-	const top = $derived(Math.max(1, ...data.groups.map((g) => Math.max(g.raised, g.spent))));
+	const top = $derived(Math.max(1, ...data.groups.map((g) => Math.max(g.raised, total(g)))));
 	const period = $derived(data.year ? `in ${data.year}` : 'since Nov 2022');
 </script>
 
@@ -50,7 +55,7 @@
 <h1 class="page-title">Outside groups</h1>
 <p class="muted sub">
 	Independent-expenditure groups and other committees that spend independently of candidates. {data.groups.length} groups raised
-	{fmtMoney(totals.raised)} and spent {fmtMoney(totals.spent)} {period}, including {fmtMoney(totals.ie)} reported as independent
+	{fmtMoney(totals.raised)} and spent about {fmtMoney(totals.total)} {period}, including {fmtMoney(totals.ie)} in independent
 	expenditures for or against candidates.
 </p>
 
@@ -73,11 +78,23 @@
 	<table class="list-table">
 		<thead>
 			<tr>
-				<th aria-sort={ariaSort('committee')}><button onclick={() => sortBy('committee')}>Group{arrow('committee')}</button></th>
-				<th class="c-bar" aria-sort={ariaSort('raised')}><button onclick={() => sortBy('raised')}>Raised{arrow('raised')}</button></th>
-				<th class="c-bar" aria-sort={ariaSort('spent')}><button onclick={() => sortBy('spent')}>Spent{arrow('spent')}</button></th>
-				<th class="num" aria-sort={ariaSort('ie_support')}><button onclick={() => sortBy('ie_support')}>For candidates{arrow('ie_support')}</button></th>
-				<th class="num" aria-sort={ariaSort('ie_oppose')}><button onclick={() => sortBy('ie_oppose')}>Against candidates{arrow('ie_oppose')}</button></th>
+				<th rowspan="2" aria-sort={ariaSort('committee')}><button onclick={() => sortBy('committee')}>Group{arrow('committee')}</button></th>
+				<th rowspan="2" class="c-bar" aria-sort={ariaSort('raised')}><button onclick={() => sortBy('raised')}>Raised{arrow('raised')}</button></th>
+				<th rowspan="2" class="c-bar" aria-sort={ariaSort('total')}>
+					<button onclick={() => sortBy('total')} title="The larger of the group's finance-report spending and its independent-expenditure reports">Total spending{arrow('total')}</button>
+				</th>
+				<th colspan="3" class="span">Reported as <span class="hint">(overlapping, so not added up)</span></th>
+			</tr>
+			<tr>
+				<th class="num" aria-sort={ariaSort('spent')}>
+					<button onclick={() => sortBy('spent')} title="All payments on the group's own KREF finance reports">Finance reports{arrow('spent')}</button>
+				</th>
+				<th class="num" aria-sort={ariaSort('ie_support')}>
+					<button onclick={() => sortBy('ie_support')} title="Independent-expenditure reports supporting a named candidate">IE for{arrow('ie_support')}</button>
+				</th>
+				<th class="num" aria-sort={ariaSort('ie_oppose')}>
+					<button onclick={() => sortBy('ie_oppose')} title="Independent-expenditure reports opposing a named candidate">IE against{arrow('ie_oppose')}</button>
+				</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -93,15 +110,17 @@
 						{:else}<span class="muted small" title="This group doesn't report contributions to KREF (e.g. national committees)">Not reported</span>{/if}
 					</td>
 					<td class="c-bar">
-						{#if g.spent > 0 || g.expenditures > 0}
-							<div class="bar-cell"><span class="bar"><span style:width="{(100 * g.spent) / top}%"></span></span><span class="num">{fmtMoney(g.spent)}</span></div>
-						{:else}<span class="muted small" title="No expenditure reports filed with KREF; see its independent-expenditure reports">Not reported</span>{/if}
+						<div class="bar-cell"><span class="bar"><span style:width="{(100 * total(g)) / top}%"></span></span><span class="num">{fmtMoney(total(g))}</span></div>
+					</td>
+					<td class="num">
+						{#if g.spent > 0 || g.expenditures > 0}{fmtMoney(g.spent)}
+						{:else}<span class="muted small" title="No finance reports filed with KREF (e.g. national groups); see its independent-expenditure reports">Not reported</span>{/if}
 					</td>
 					<td class="num">{g.ie_support ? fmtMoney(g.ie_support) : '—'}</td>
 					<td class="num">{g.ie_oppose ? fmtMoney(g.ie_oppose) : '—'}</td>
 				</tr>
 			{:else}
-				<tr><td colspan="5" class="muted">No groups match.</td></tr>
+				<tr><td colspan="6" class="muted">No groups match.</td></tr>
 			{/each}
 		</tbody>
 	</table>
@@ -109,8 +128,10 @@
 
 <p class="muted note">
 	Source: KREF reports by Independent Expenditure-Only Committees and other groups that filed independent-expenditure reports.
-	"For / against candidates" counts KREF independent-expenditure reports, available from December 2025 on. National groups that
-	don't file contribution reports with KREF show spending only.
+	A group's spending shows up twice at KREF: as payments on its own finance reports, and as independent-expenditure (IE)
+	reports naming the candidate it supported or opposed. These mostly cover the same money but are filed on different schedules,
+	so "Total spending" is the larger of the two rather than their sum. IE reports are available from December 2025 on; national
+	groups that don't file finance reports with KREF show IE reports only.
 </p>
 
 <style>
@@ -148,6 +169,15 @@
 	}
 	.list-table th.num {
 		text-align: right;
+	}
+	th.span {
+		text-align: center;
+		border-bottom: 1px solid var(--border);
+	}
+	.hint {
+		font-weight: 400;
+		text-transform: none;
+		letter-spacing: 0;
 	}
 	th button {
 		all: unset;
