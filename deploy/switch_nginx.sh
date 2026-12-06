@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs ON THE SERVER as root: put the new app on the main domain (Shiny moves to /classic/).
+# Runs ON THE SERVER as root: put the new app on the main domain (replaces the Shiny proxy).
 #   ssh <user>@<server> 'bash /opt/kpd-web/current/deploy/switch_nginx.sh'
 # Backs up the current site config first and restores it if nginx rejects the new one.
 set -euo pipefail
@@ -14,7 +14,8 @@ cp -a "$SITE" "$BAK"
 cp "$NEW" "$SITE"
 if nginx -t 2>&1; then
 	systemctl reload nginx
-	echo "Switched: the new app is live at https://kypoliticaldata.com (Shiny at /classic/)."
+	echo "Switched: the new app is live at https://kypoliticaldata.com "
+	echo "Old Shiny paths (/redistricting, /kyprimary22) now redirect to the home page."
 	echo "Undo:  cp $BAK $SITE && systemctl reload nginx"
 else
 	cp "$BAK" "$SITE"

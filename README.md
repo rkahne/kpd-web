@@ -73,7 +73,8 @@ nginx serves the static build and proxies `/api/` to uvicorn (systemd service
 | --- | --- |
 | `deploy.sh <user>@<server> [ssh opts]` | Run locally (Git Bash). Builds the frontend, uploads committed `api/` + `deploy/` + the build as a new release, runs `install.sh`. |
 | `install.sh` | Runs on the server. First run: creates the `kpdweb` system user, `/etc/kpd-web.env` (session secret generated there), the `kpdweb` database role (`db_role.sql`, peer auth, read-only except the login tables). Every run: venv deps, systemd unit, switches `/opt/kpd-web/current`, restarts, health-checks, rolls back on failure, keeps 3 releases. |
-| `switch_nginx.sh` | One-time cutover: installs `nginx-kypoliticaldata.com.conf` (backup first, restored if `nginx -t` fails). The Shiny app moves to `/classic/`. |
+| `switch_nginx.sh` | One-time cutover: installs `nginx-kypoliticaldata.com.conf` (backup first, restored if `nginx -t` fails). Old Shiny paths redirect to `/`. |
+| `retire_legacy.sh archive` / `remove` | One-time, after the cutover: archives, then removes Shiny Server and its apps, RStudio Server and the old precinct-finder app; closes ports 3838 / 8787. R and database roles are left alone. |
 
 Roll back a release: point `/opt/kpd-web/current` at an older directory in
 `/opt/kpd-web/releases/` and `systemctl restart kpd-web`.
