@@ -89,3 +89,14 @@ def test_top_contributors_merges_same_name_and_place():
     ]
     out = fr.top_contributors(rows)
     assert [(t["amount"], t["contributions"]) for t in out] == [(150, 2)]
+
+
+def test_race_outside_covers_opponents_own_first():
+    def ie(name, pos, amt, key="G1"):
+        return {"candidate_name": name, "support_oppose": pos, "amount": amt,
+                "committee_key": key, "committee": key, "group_name": None}
+    rows = [ie("Jane Smith", "Supported", 100), ie("Rob Jones", "Opposed", 900),
+            ie("Rob Jones", "Opposed", 50), ie("Someone Else", "Supported", 5000)]
+    out = fr.race_outside(rows, [("SMITH_JANE", "Jane Smith"), ("JONES_ROBERT", "Robert Jones")])
+    assert [(o["name"], o["position"], o["amount"], o["reports"], o["own"]) for o in out] == [
+        ("Jane Smith", "Supported", 100, 1, True), ("Robert Jones", "Opposed", 950, 2, False)]

@@ -219,22 +219,26 @@ def candidate(election_date: dt.date, office: str, candidate: str) -> dict:
     if not contribs and not expends:
         raise HTTPException(404, "Candidate not found")
 
-    ie_rows = [r for r in _ie_rows(
-        """SELECT i.*, g.committee AS group_name FROM ie_expenditures i
-           LEFT JOIN ie_committees g USING (committee_key) WHERE i.election_date = %(d)s""", {"d": election_date})
-        if fr.matches_candidate(r["candidate_name"], candidate)]
-    outside: dict[tuple, dict] = {}
-    for r in ie_rows:
-        k = (r["committee_key"], r["support_oppose"])
-        o = outside.setdefault(k, {"committee_key": r["committee_key"], "group": r["group_name"] or r["committee"],
-                                   "position": r["support_oppose"], "amount": 0.0, "reports": 0})
-        o["amount"] += r["amount"] or 0
-        o["reports"] += 1
-
     first = (contribs or [{}])[0]
     efirst = (expends or [{}])[0]
     name = " ".join(x for x in (first.get("recipient_first_name") or efirst.get("from_candidate_first_name"),
                                 first.get("recipient_last_name") or efirst.get("from_candidate_last_name")) if x)
+
+    # Outside spending in the whole race (this candidate and their opponents: same
+    # election, office and district), not only reports that name this candidate.
+    rivals = fetch_all(
+        """SELECT candidate, max(recipient_first_name) AS first, max(recipient_last_name) AS last
+           FROM fundraising_contrib
+           WHERE election_date = %(d)s AND office_sought = %(o)s AND location = %(l)s AND candidate <> %(c)s
+           GROUP BY candidate""",
+        {**params, "l": first.get("location")},
+    ) if first.get("location") else []
+    race = [(candidate, name or candidate)] + [
+        (r["candidate"], " ".join(x for x in (r["first"], r["last"]) if x) or r["candidate"]) for r in rivals]
+    ie_rows = _ie_rows(
+        """SELECT i.*, g.committee AS group_name FROM ie_expenditures i
+           LEFT JOIN ie_committees g USING (committee_key) WHERE i.election_date = %(d)s""", {"d": election_date})
+    outside = fr.race_outside(ie_rows, race)
     return {
         "candidate": candidate,
         "name": name or candidate,
@@ -247,7 +251,7 @@ def candidate(election_date: dt.date, office: str, candidate: str) -> dict:
         "by_county": fr.by_county(contribs, _zip_lookup()),
         "by_state": fr.by_state(contribs),
         "top_contributors": fr.top_contributors(contribs),
-        "outside": sorted(outside.values(), key=lambda o: -o["amount"]),
+        "outside": outside,
         "contributions": sorted(
             ({"contributor": fr.contributor_name(r), "amount": r["amount"], "date": r["receipt_date"],
               "city": r["city"], "state": r["state"], "zip": r["zip"], "occupation": r["occupation"],

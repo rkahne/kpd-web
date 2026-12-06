@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { fmtDate, fmtMoney, fmtPct, titleCase } from '#lib/format.ts';
-	import { TYPE_LABEL, outsideHref, type Column, type Contribution, type Expenditure } from '#lib/fundraising.ts';
+	import { TYPE_LABEL, candidateHref, outsideHref, type Column, type Contribution, type Expenditure } from '#lib/fundraising.ts';
 	import BurnChart from '#lib/components/fund/BurnChart.svelte';
 	import DonorHistogram from '#lib/components/fund/DonorHistogram.svelte';
 	import CountyGivingMap from '#lib/components/fund/CountyGivingMap.svelte';
@@ -118,10 +118,13 @@
 		<table class="list-table">
 			<thead><tr><th>Group</th><th>Position</th><th class="num">Amount</th><th class="num">Reports</th></tr></thead>
 			<tbody>
-				{#each d.outside as o (o.committee_key + o.position)}
+				{#each d.outside as o, i (i)}
 					<tr>
 						<td><a href={outsideHref(o.committee_key)}>{o.group}</a></td>
-						<td>{o.position === 'Supported' ? 'Supported' : 'Opposed'} {d.name}</td>
+						<td>
+							{o.position === 'Supported' ? 'Supported' : 'Opposed'}
+							{#if o.own}{o.name}{:else}<a href={candidateHref(data.date, d.office, o.candidate)}>{o.name}</a>{/if}
+						</td>
 						<td class="num">{fmtMoney(o.amount)}</td>
 						<td class="num">{o.reports}</td>
 					</tr>

@@ -188,6 +188,26 @@ def matches_candidate(ie_name: str, candidate_key: str) -> bool:
     return bool(l2) and l2 in last_words and f2[:3] == first.upper()[:3]
 
 
+def race_outside(ie_rows: list[dict], race: list[tuple[str, str]]) -> list[dict]:
+    """IE reports naming any candidate in a race, summed per (group, position, candidate).
+
+    race: [(candidate_key, display name)], the page's own candidate first. Its rows
+    are listed first, then opponents'; each by amount."""
+    out: dict[tuple, dict] = {}
+    for r in ie_rows:
+        hit = next((i for i, (key, _) in enumerate(race) if matches_candidate(r["candidate_name"], key)), None)
+        if hit is None:
+            continue
+        key, nm = race[hit]
+        k = (r["committee_key"], r["support_oppose"], key)
+        o = out.setdefault(k, {"committee_key": r["committee_key"], "group": r.get("group_name") or r["committee"],
+                               "position": r["support_oppose"], "candidate": key, "name": nm,
+                               "own": hit == 0, "amount": 0.0, "reports": 0})
+        o["amount"] += r["amount"] or 0
+        o["reports"] += 1
+    return sorted(out.values(), key=lambda o: (not o["own"], -o["amount"]))
+
+
 def ie_by_candidate(rows: list[dict]) -> list[dict]:
     """IE reports summed per (candidate, office, election, position)."""
     out: dict[tuple, dict] = {}

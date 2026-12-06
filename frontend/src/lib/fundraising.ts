@@ -78,7 +78,17 @@ export interface CandidateDetail {
 	by_state: { state: string; amount: number; contributions: number }[];
 	top_contributors: { name: string; type: string; amount: number; contributions: number; city: string; state: string }[];
 	/** Independent expenditures for / against this candidate in this election */
-	outside: { committee_key: string; group: string; position: 'Supported' | 'Opposed'; amount: number; reports: number }[];
+	/** IE spending in the race: this candidate's rows (own) first, then opponents' */
+	outside: {
+		committee_key: string;
+		group: string;
+		position: 'Supported' | 'Opposed';
+		candidate: string;
+		name: string;
+		own: boolean;
+		amount: number;
+		reports: number;
+	}[];
 	contributions: Contribution[];
 	expenditures: Expenditure[];
 }
