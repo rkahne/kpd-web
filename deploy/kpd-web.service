@@ -1,0 +1,28 @@
+[Unit]
+Description=Kentucky Political Data API (FastAPI / uvicorn)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=kpdweb
+Group=kpdweb
+WorkingDirectory=/opt/kpd-web/current/api
+# KPD_DATABASE_URL, KPD_SESSION_SECRET, KPD_COOKIE_SECURE (written by install.sh)
+EnvironmentFile=/etc/kpd-web.env
+# One worker: the server has 1 CPU / 1 GB, the handlers are DB-bound (thread pool),
+# and the sign-in rate limiter is per process.
+ExecStart=/opt/kpd-web/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header
+Restart=on-failure
+RestartSec=3
+MemoryMax=400M
+
+# Hardening: read-only system, no home dirs, private /tmp
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target

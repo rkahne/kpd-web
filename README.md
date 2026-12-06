@@ -64,11 +64,19 @@ Environment variables, or `api/.env`:
 | `KPD_DATABASE_URL` | unset | Production: e.g. `postgresql:///<dbname>?host=/var/run/postgresql&user=<role>`. Unset = dev tunnel + keyring. |
 | `KPD_CORS_ORIGINS` | Vite dev origins | Only needed if the frontend is served from another origin. |
 
-## Production (planned)
+## Production
 
-nginx serves `frontend/build/` (SPA fallback `200.html`) and proxies `/api/`
-to uvicorn (systemd service, `127.0.0.1:8000`). Tiles and county GeoJSON are sent
-with `Cache-Control: public, max-age=86400`, so nginx can cache them.
+nginx serves the static build and proxies `/api/` to uvicorn (systemd service
+`kpd-web`, `127.0.0.1:8000`, one worker). Everything is in `deploy/`:
+
+| File | What it does |
+| --- | --- |
+| `deploy.sh <user>@<server> [ssh opts]` | Run locally (Git Bash). Builds the frontend, uploads committed `api/` + `deploy/` + the build as a new release, runs `install.sh`. |
+| `install.sh` | Runs on the server. First run: creates the `kpdweb` system user, `/etc/kpd-web.env` (session secret generated there), the `kpdweb` database role (`db_role.sql`, peer auth, read-only except the login tables). Every run: venv deps, systemd unit, switches `/opt/kpd-web/current`, restarts, health-checks, rolls back on failure, keeps 3 releases. |
+| `switch_nginx.sh` | One-time cutover: installs `nginx-kypoliticaldata.com.conf` (backup first, restored if `nginx -t` fails). The Shiny app moves to `/classic/`. |
+
+Roll back a release: point `/opt/kpd-web/current` at an older directory in
+`/opt/kpd-web/releases/` and `systemctl restart kpd-web`.
 
 ## Notes
 
