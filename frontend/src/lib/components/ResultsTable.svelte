@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Candidate, Level, Results, Unit } from '#lib/api.ts';
 	import { fmtInt, fmtPct, titleCase } from '#lib/format.ts';
+	/** "Andy Beshear / Jacqueline Coleman" -> "Andy Beshear" (the full ticket is in the tooltip) */
+	const ticketHead = (name: string) => titleCase(name.split(' / ')[0]);
 
 	let { results, level }: { results: Results; level: Level } = $props();
 
@@ -101,7 +103,7 @@
 					<td class="num">{fmtInt(r.unit.total)}</td>
 					<td>
 						{#if r.unit.winner}
-							<span class="winner"><span class="dot" style:background={r.unit.fill}></span>{r.unit.winner === 'Tie' ? 'Tie' : titleCase(r.unit.winner)}</span>
+							<span class="winner" title={r.unit.winner === 'Tie' ? undefined : titleCase(r.unit.winner)}><span class="dot" style:background={r.unit.fill}></span>{r.unit.winner === 'Tie' ? 'Tie' : ticketHead(r.unit.winner)}</span>
 						{/if}
 					</td>
 				</tr>
@@ -147,6 +149,13 @@
 		padding: 7px 10px;
 		border-bottom: 1px solid var(--border);
 		white-space: nowrap;
+	}
+	/* Candidate headers wrap (tickets are long); numbers below stay on one line */
+	th.num {
+		white-space: normal;
+		min-width: 7em;
+		max-width: 11em;
+		vertical-align: bottom;
 	}
 	th {
 		position: sticky;

@@ -10,7 +10,7 @@
 <ol class="totals">
 	{#each candidates as c, i (c.candidate)}
 		<li class:winner={i === 0 && c.votes > (candidates[1]?.votes ?? -1)}>
-			<div class="row">
+			<div class="row top">
 				<span class="swatch" style:background={c.color ?? NEUTRAL}></span>
 				<span class="name">{titleCase(c.candidate)}</span>
 				<span class="num pct">{fmtPct(c.pct)}</span>
@@ -30,6 +30,9 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
+		/* minmax(0, ...): without it the column grows to the longest name and
+		   pushes the percentages out of the panel */
+		grid-template-columns: minmax(0, 1fr);
 		gap: 10px;
 	}
 	.row {
@@ -37,18 +40,28 @@
 		align-items: center;
 		gap: 8px;
 	}
+	.row.top {
+		align-items: flex-start;
+	}
 	.swatch {
 		width: 10px;
 		height: 10px;
 		border-radius: 3px;
 		flex: none;
 	}
+	.top .swatch {
+		margin-top: 0.4em; /* centered on the first line when the name wraps */
+	}
+	/* Long names (governor / lieutenant governor tickets) wrap instead of being cut */
 	.name {
 		flex: 1;
 		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		line-height: 1.3;
+		overflow-wrap: anywhere;
+	}
+	.pct {
+		flex: none;
+		line-height: 1.3;
 	}
 	.winner .name,
 	.winner .pct {
@@ -74,6 +87,8 @@
 		font-size: 12.5px;
 		color: var(--muted);
 		min-width: 70px;
+		flex: none;
+		text-align: right;
 	}
 	.total {
 		margin: 12px 0 0;

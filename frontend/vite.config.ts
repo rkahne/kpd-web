@@ -9,7 +9,8 @@ export default defineConfig({
 		sveltekit({ adapter: adapter({ fallback: '200.html' }) })
 	],
 	server: {
-		// Dev: forward API + tile requests to uvicorn (api)
-		proxy: { '/api': 'http://127.0.0.1:8000' }
+		// Dev: forward API + tile requests to uvicorn (api). KPD_API_PROXY points the
+		// dev server at another API instead, e.g. the live site for UI-only work.
+		proxy: { '/api': { target: process.env.KPD_API_PROXY ?? 'http://127.0.0.1:8000', changeOrigin: true } }
 	}
 });
