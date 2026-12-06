@@ -9,13 +9,33 @@
 	let type = $state<'all' | 'ie' | 'other'>('all');
 	const YEARS = [2026, 2025, 2024, 2023];
 
-	const shown = $derived(
-		data.groups.filter(
+	// Column sort; null keeps the API's order (largest of raised / spent / IE first)
+	type SortKey = 'committee' | 'raised' | 'spent' | 'ie_support' | 'ie_oppose';
+	let sortKey = $state<SortKey | null>(null);
+	let sortDesc = $state(true);
+	function sortBy(key: SortKey) {
+		if (sortKey === key) sortDesc = !sortDesc;
+		else {
+			sortKey = key;
+			sortDesc = key !== 'committee';
+		}
+	}
+	const ariaSort = (key: SortKey) => (sortKey === key ? (sortDesc ? 'descending' : 'ascending') : undefined);
+	const arrow = (key: SortKey) => (sortKey === key ? (sortDesc ? ' ↓' : ' ↑') : '');
+
+	const shown = $derived.by(() => {
+		const out = data.groups.filter(
 			(g) =>
 				g.committee.toLowerCase().includes(query.toLowerCase().trim()) &&
 				(type === 'all' || (type === 'ie') === g.committee_type.startsWith('Independent'))
-		)
-	);
+		);
+		const k = sortKey;
+		if (!k) return out;
+		return out.sort((a, b) => {
+			const c = k === 'committee' ? a.committee.localeCompare(b.committee) : a[k] - b[k];
+			return sortDesc ? -c : c;
+		});
+	});
 	const totals = $derived({
 		raised: data.groups.reduce((n, g) => n + g.raised, 0),
 		spent: data.groups.reduce((n, g) => n + g.spent, 0),
@@ -53,11 +73,11 @@
 	<table class="list-table">
 		<thead>
 			<tr>
-				<th>Group</th>
-				<th class="c-bar">Raised</th>
-				<th class="c-bar">Spent</th>
-				<th class="num">For candidates</th>
-				<th class="num">Against candidates</th>
+				<th aria-sort={ariaSort('committee')}><button onclick={() => sortBy('committee')}>Group{arrow('committee')}</button></th>
+				<th class="c-bar" aria-sort={ariaSort('raised')}><button onclick={() => sortBy('raised')}>Raised{arrow('raised')}</button></th>
+				<th class="c-bar" aria-sort={ariaSort('spent')}><button onclick={() => sortBy('spent')}>Spent{arrow('spent')}</button></th>
+				<th class="num" aria-sort={ariaSort('ie_support')}><button onclick={() => sortBy('ie_support')}>For candidates{arrow('ie_support')}</button></th>
+				<th class="num" aria-sort={ariaSort('ie_oppose')}><button onclick={() => sortBy('ie_oppose')}>Against candidates{arrow('ie_oppose')}</button></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -128,6 +148,14 @@
 	}
 	.list-table th.num {
 		text-align: right;
+	}
+	th button {
+		all: unset;
+		cursor: pointer;
+	}
+	th button:hover,
+	th button:focus-visible {
+		text-decoration: underline;
 	}
 	.c-bar {
 		width: 24%;
