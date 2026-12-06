@@ -19,6 +19,13 @@
 	]);
 
 	let menuOpen = $state(false);
+	// Phones: the section links collapse into one "current section" button
+	let navOpen = $state(false);
+	const current = $derived(tabs.find((t) => page.url.pathname.startsWith(t.href))?.label ?? 'Menu');
+	$effect(() => {
+		void page.url.pathname;
+		navOpen = false;
+	});
 	async function doSignOut() {
 		menuOpen = false;
 		await signOut();
@@ -26,14 +33,38 @@
 	}
 </script>
 
-<svelte:window onclick={() => (menuOpen = false)} />
+<svelte:window
+	onclick={() => {
+		menuOpen = false;
+		navOpen = false;
+	}}
+	onkeydown={(e) => {
+		if (e.key === 'Escape') {
+			menuOpen = false;
+			navOpen = false;
+		}
+	}}
+/>
 
 <header>
 	<a class="brand" href="/elections" aria-label="Kentucky Political Data home">
 		<img class="logo" src="/kpd-logo.png" alt="" width="40" height="40" />
 		<span class="name">Kentucky Political Data</span>
 	</a>
-	<nav aria-label="Sections">
+	<button
+		class="navtoggle"
+		aria-controls="site-nav"
+		aria-expanded={navOpen}
+		onclick={(e) => {
+			e.stopPropagation();
+			menuOpen = false;
+			navOpen = !navOpen;
+		}}
+	>
+		{current}
+		<svg class="chev" class:up={navOpen} viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+	</button>
+	<nav id="site-nav" aria-label="Sections" class:open={navOpen}>
 		{#each tabs as t (t.href)}
 			<a href={t.href} aria-current={page.url.pathname.startsWith(t.href) ? 'page' : undefined}>{t.label}</a>
 		{/each}
@@ -206,6 +237,9 @@
 	.menu button:hover {
 		background: var(--surface-2);
 	}
+	.navtoggle {
+		display: none;
+	}
 	main {
 		padding: 16px 20px;
 	}
@@ -229,6 +263,50 @@
 		}
 		main {
 			padding: 12px;
+		}
+	}
+	/* Phones: one button naming the current section opens a full-width list */
+	@media (max-width: 640px) {
+		.navtoggle {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			margin-right: auto;
+			padding: 7px 12px;
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			background: var(--accent-soft);
+			color: var(--accent);
+			font: inherit;
+			font-size: 14px;
+			font-weight: 600;
+			cursor: pointer;
+		}
+		.chev {
+			transition: transform 0.15s;
+		}
+		.chev.up {
+			transform: rotate(180deg);
+		}
+		nav {
+			display: none;
+			position: absolute;
+			top: 100%;
+			left: 0;
+			right: 0;
+			flex-direction: column;
+			gap: 2px;
+			padding: 8px 12px 12px;
+			background: var(--surface);
+			border-bottom: 1px solid var(--border);
+			box-shadow: 0 8px 16px rgb(16 24 40 / 0.12);
+		}
+		nav.open {
+			display: flex;
+		}
+		nav a {
+			padding: 11px 12px; /* comfortable tap targets */
+			font-size: 15px;
 		}
 	}
 </style>
