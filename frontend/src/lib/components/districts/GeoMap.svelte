@@ -6,7 +6,8 @@
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 
-	setWorkerUrl(workerUrl);
+	// ?v=2: browsers that cached the worker while nginx sent it with the wrong MIME type (Dec 2026) need a new URL
+	setWorkerUrl(`${workerUrl}?v=2`);
 
 	interface Props {
 		data: { type: 'FeatureCollection'; features: { id?: string | number; properties: Record<string, unknown>; geometry: unknown }[] } | null;

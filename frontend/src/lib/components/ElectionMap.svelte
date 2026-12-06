@@ -16,7 +16,8 @@
 
 	// MapLibre 6 resolves its worker relative to its own module; once bundled
 	// that path is gone, so point it at the worker file Vite emits.
-	setWorkerUrl(workerUrl);
+	// ?v=2: browsers that cached the worker while nginx sent it with the wrong MIME type (Dec 2026) need a new URL
+	setWorkerUrl(`${workerUrl}?v=2`);
 
 	interface Props {
 		year: number;

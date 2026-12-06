@@ -9,7 +9,8 @@
 	import { api, type CountyCollection } from '#lib/api.ts';
 	import { escapeHtml, fmtMoney, fmtMoneyShort, titleCase } from '#lib/format.ts';
 
-	setWorkerUrl(workerUrl);
+	// ?v=2: browsers that cached the worker while nginx sent it with the wrong MIME type (Dec 2026) need a new URL
+	setWorkerUrl(`${workerUrl}?v=2`);
 
 	let { counties: giving }: { counties: { county: string; amount: number; contributions: number }[] } = $props();
 
