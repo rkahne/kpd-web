@@ -55,7 +55,8 @@ def _ie_rows(sql: str, params: dict) -> list[dict]:
 def outside_groups(year: int | None = None) -> list[dict]:
     """Independent-expenditure groups with money raised / spent (optionally in one year)."""
     if year is None:
-        return _ie_rows("SELECT * FROM ie_committees ORDER BY raised + spent DESC", {})
+        return _ie_rows("""SELECT * FROM ie_committees
+                           ORDER BY GREATEST(raised, spent, ie_support + ie_oppose) DESC, committee""", {})
     return _ie_rows(
         """WITH c AS (SELECT committee_key, sum(amount) AS raised, count(*)::int AS contributions
                       FROM ie_committee_contrib WHERE extract(year FROM receipt_date) = %(y)s GROUP BY 1),
@@ -72,7 +73,8 @@ def outside_groups(year: int | None = None) -> list[dict]:
            FROM ie_committees g
            LEFT JOIN c USING (committee_key) LEFT JOIN e USING (committee_key) LEFT JOIN i USING (committee_key)
            WHERE c.committee_key IS NOT NULL OR e.committee_key IS NOT NULL OR i.committee_key IS NOT NULL
-           ORDER BY 4 + 5 DESC""",
+           ORDER BY GREATEST(COALESCE(c.raised, 0), COALESCE(e.spent, 0),
+                             COALESCE(i.ie_support, 0) + COALESCE(i.ie_oppose, 0)) DESC, g.committee""",
         {"y": year},
     )
 
