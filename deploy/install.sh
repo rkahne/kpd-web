@@ -46,7 +46,7 @@ systemctl restart kpd-web
 
 echo "== health check"
 for _ in $(seq 1 30); do
-	if curl -fsS -o /dev/null http://127.0.0.1:8000/api/elections/years; then
+	if curl -fs -o /dev/null http://127.0.0.1:8000/api/elections/years; then
 		echo "OK: API is up ($(basename "$REL"))"
 		# keep the 3 newest releases
 		ls -1dt "$BASE"/releases/*/ | tail -n +4 | xargs -r rm -rf
