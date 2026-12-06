@@ -1,7 +1,7 @@
 """Map fill colors -- a port of pol_pal_xl() from ky-political-data-app/R/mod_elections.R.
 
 Hue encodes the winning party (or, in primaries / nonpartisan races, the
-candidate's slot IND1-IND4); darkness encodes the winning share. The
+candidate's slot IND1-IND6); darkness encodes the winning share. The
 default range is 50% -> 85% (pol_pal_xl); maps use a range relative to the race
 (share_scale: 5th-95th percentile of winning shares) so close multi-candidate
 races get the whole ramp too.
@@ -15,6 +15,10 @@ RAMPS: dict[str, list[str]] = {
     "IND2": ["#fff5eb", "#fdd0a2", "#fdae6b", "#fd8d3c", "#f16913", "#d94801", "#8c2d04"],
     "IND3": ["#f7fcf5", "#c7e9c0", "#a1d99b", "#74c476", "#41ab5d", "#238b45", "#005a32"],
     "IND4": ["#f7f4f9", "#d4b9da", "#c994c7", "#df65b0", "#e7298a", "#ce1256", "#91003f"],
+    # 5th / 6th candidates in big nonpartisan races (teal, gold): kept apart from
+    # the hues above and from the gray "no color" swatch
+    "IND5": ["#f2fbfc", "#c4ecf0", "#8fd6df", "#52bccb", "#1f9fb3", "#0a7f93", "#055a69"],
+    "IND6": ["#fffbe8", "#fbefb4", "#f4dc7a", "#e6c03f", "#c99c14", "#9c7406", "#6b4d02"],
 }
 NO_COLOR = "#f0f0f0"
 SCALE_LO, SCALE_HI = 0.5, 0.85

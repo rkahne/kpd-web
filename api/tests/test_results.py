@@ -43,3 +43,13 @@ def test_primary_colors_by_rank_not_party():
     out = summarize(rows, primary=True, county_fips=FIPS)
     assert {c["candidate"]: c["code"] for c in out["candidates"]} == {"Jones": "IND1", "Lee": "IND2", "Smith": "IND3"}
     assert out["counties"][0]["code"] == "IND1"
+
+
+def test_nonpartisan_general_colors_by_rank_and_skips_write_ins():
+    # ballot-order codes: the leader is IND5, which used to have no color
+    rows = [row("adair", "A101", n, f"IND{i + 1}", v) for i, (n, v) in
+            enumerate([("A", 10), ("B", 20), ("C", 5), ("D", 1), ("E", 90), ("Write-In", 0)])]
+    out = summarize(rows, primary=False, county_fips=FIPS)
+    codes = {c["candidate"]: c["code"] for c in out["candidates"]}
+    assert codes == {"E": "IND1", "B": "IND2", "A": "IND3", "C": "IND4", "D": "IND5", "Write-In": None}
+    assert all(c["color"] for c in out["candidates"] if c["candidate"] != "Write-In")

@@ -37,7 +37,7 @@ def test_matches_r_colorramp(code, share, expected):
     assert all(abs(a - b) <= 2 for a, b in zip(rgb(got), rgb(expected))), (got, expected)
 
 
-@pytest.mark.parametrize("code", [None, "IND5", "Tie", "LIB"])
+@pytest.mark.parametrize("code", [None, "IND7", "Tie", "LIB"])
 def test_uncolored_codes(code):
     assert fill_color(code, 0.9) == NO_COLOR
 

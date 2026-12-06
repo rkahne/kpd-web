@@ -14,7 +14,7 @@ export function escapeHtml(s: string): string {
 	return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
-/** Fallback swatch for candidates whose code has no ramp (e.g. IND5+, IND10). */
+/** Fallback swatch for candidates whose code has no ramp (e.g. IND7+, write-ins). */
 export const NEUTRAL = '#9ca3af';
 
 /** "hb1" -> "HB 1", "sjr12" -> "SJR 12" */

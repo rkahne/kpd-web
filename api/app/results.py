@@ -4,9 +4,9 @@ Ports the draw / table logic of ky-political-data-app/R/mod_elections.R:
   * winner per unit (county or precinct) = top vote-getter; an exact tie for
     first is reported as "Tie" and left uncolored
   * winning share = winner's votes / all votes in the unit
-  * color code: the candidate's party (general) or, in primaries, IND<rank>
-    by total votes across the selection (so every primary gets per-candidate
-    colors, as in commit d1ea30e)
+  * color code: the candidate's party (partisan general) or, in primaries and
+    nonpartisan races, IND<rank> by total votes across the selection (so the
+    leading candidates always get colors, as in commit d1ea30e; write-ins none)
 """
 
 from collections import defaultdict
@@ -17,16 +17,23 @@ from .colors import RAMPS, RELATIVE_FLOOR, fill_color, ramp, share_scale
 TIE = "Tie"
 
 
+def _write_in(candidate: str) -> bool:
+    return "WRITE" in (candidate or "").upper().replace(" ", "").replace("-", "")
+
+
 def candidate_codes(rows: list[dict], primary: bool) -> dict[str, str]:
     """Color code per candidate."""
-    if not primary:
+    if not primary and any(r["party"] in ("REP", "DEM") for r in rows):
         codes: dict[str, str] = {}
         for r in rows:
             codes.setdefault(r["candidate"], r["party"])
         return codes
+    # Primaries and nonpartisan races (stored codes there are ballot order, which
+    # can leave a front-runner as IND5+ with no color): rank by votes.
     totals: dict[str, int] = defaultdict(int)
     for r in rows:
-        totals[r["candidate"]] += r["votes"] or 0
+        if not _write_in(r["candidate"]):
+            totals[r["candidate"]] += r["votes"] or 0
     ranked = sorted(totals, key=lambda c: -totals[c])
     return {c: f"IND{i + 1}" for i, c in enumerate(ranked)}
 
