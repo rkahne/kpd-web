@@ -131,7 +131,9 @@
 	}
 	.votes {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+		/* One chamber per row: full width lets each member list spread into
+		   enough columns to show everyone without a tall or sideways scroll. */
+		grid-template-columns: 1fr;
 		gap: 16px;
 	}
 	.card:not(.head) {

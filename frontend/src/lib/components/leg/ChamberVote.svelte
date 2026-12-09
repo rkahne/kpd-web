@@ -156,9 +156,10 @@
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		max-height: 420px;
-		overflow-y: auto;
-		columns: 2;
+		/* As many 200px columns as fit (the longest entry, e.g. "T. Bojanowski D-32
+		   Not voting", is ~195px), filled top to bottom. No height cap, so
+		   all members show (a capped height made extra columns overflow sideways). */
+		columns: 200px;
 		column-gap: 16px;
 		font-size: 13.5px;
 	}
@@ -181,7 +182,10 @@
 	}
 	@media (max-width: 520px) {
 		.members {
-			columns: 1;
+			/* plain list (no multicol): a height-capped multicol box overflows sideways */
+			columns: auto;
+			max-height: 420px;
+			overflow-y: auto;
 		}
 	}
 </style>
