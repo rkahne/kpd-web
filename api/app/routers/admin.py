@@ -93,6 +93,7 @@ def users(_: User = Depends(require_admin)) -> list[dict]:
                        "ORDER BY district_type, length(district_number), district_number"):
         dists.setdefault(r["user_id"], []).append({"type": r["district_type"], "number": str(r["district_number"])})
     return [{**r, "is_admin": bool(r["is_admin"]), "features": feats.get(r["id"], []),
+             "tier": auth.tier(bool(r["is_admin"]), feats.get(r["id"])),
              "districts": dists.get(r["id"], [])} for r in rows]
 
 

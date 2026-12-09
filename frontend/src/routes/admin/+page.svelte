@@ -11,6 +11,7 @@
 		username: string;
 		is_admin: boolean;
 		created_at: string | null;
+		tier: 'free' | 'subscriber' | 'admin';
 		features: string[];
 		districts: District[];
 	}
@@ -248,9 +249,9 @@
 			<tbody>
 				{#each shown as u (u.id)}
 					<tr>
-						<td><strong>{u.username}</strong>{#if u.is_admin}<span class="chip">Admin</span>{/if}</td>
+						<td><strong>{u.username}</strong>{#if u.is_admin}<span class="chip">Admin</span>{:else if u.tier === 'free'}<span class="chip free" title="Self-registered: tracked bills and starred elections only. Grant sections to make them a subscriber.">Free</span>{/if}</td>
 						<td class="small">
-							{u.is_admin ? 'All' : u.features.map((f) => catalog?.features.find((x) => x.key === f)?.label ?? f).join(', ') || '—'}
+							{u.is_admin ? 'All' : u.features.map((f) => catalog?.features.find((x) => x.key === f)?.label ?? f).join(', ') || 'None (free tier)'}
 						</td>
 						<td class="small">{summary(u)}</td>
 						<td class="right"><button class="btn" onclick={() => openEdit(u)}>Edit</button></td>
@@ -419,6 +420,10 @@
 	}
 	.chip {
 		margin-left: 8px;
+	}
+	.chip.free {
+		background: var(--surface-2);
+		color: var(--muted);
 	}
 	.right {
 		text-align: right;

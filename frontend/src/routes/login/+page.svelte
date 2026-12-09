@@ -36,14 +36,17 @@
 	<form class="card" onsubmit={submit}>
 		<img src="/kpd-logo.png" alt="" width="88" height="88" />
 		<h1>Sign in</h1>
-		<p class="muted">For district reports and other subscriber features.</p>
+		<p class="muted">Tracked bills, starred elections, and subscriber features.</p>
 		<label class="label" for="u">Username</label>
 		<input id="u" class="control" autocomplete="username" bind:value={username} required />
 		<label class="label" for="p">Password</label>
 		<input id="p" class="control" type="password" autocomplete="current-password" bind:value={password} required />
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
 		<button class="primary" type="submit" disabled={busy || !username || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
-		<p class="muted small">Need access? Email <a href="mailto:rkahne@gmail.com">rkahne@gmail.com</a>.</p>
+		<p class="muted small">
+			No account? <a href="/signup{page.url.search}">Create a free one</a> to track bills and star elections.<br />
+			Subscriber access: email <a href="mailto:rkahne@gmail.com">rkahne@gmail.com</a>.
+		</p>
 	</form>
 </div>
 
@@ -100,5 +103,6 @@
 		font-size: 13px;
 		text-align: center;
 		margin: 16px 0 0;
+		line-height: 1.6;
 	}
 </style>

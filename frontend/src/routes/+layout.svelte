@@ -4,10 +4,19 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { hasDistrictAccess, refreshSession, session, signOut } from '#lib/auth.svelte.ts';
+	import { loadLists } from '#lib/lists.svelte.ts';
 
 	let { children } = $props();
 
 	onMount(refreshSession);
+	// Tracked bills / starred races follow whoever is signed in
+	$effect(() => {
+		void session.user?.id;
+		if (session.loaded) loadLists();
+	});
+	const TIER_LABEL = { admin: 'Administrator', subscriber: 'Subscriber', free: 'Free account' } as const;
+	const onAuthPage = $derived(page.url.pathname.startsWith('/login') || page.url.pathname.startsWith('/signup'));
+	const nextParam = $derived(encodeURIComponent(page.url.pathname + page.url.search));
 
 	// Public sections, then the ones that need a sign-in (shown only when granted)
 	const tabs = $derived([
@@ -85,13 +94,14 @@
 			</button>
 			{#if menuOpen}
 				<div class="menu card" role="menu">
-					<div class="who muted">{session.user.is_admin ? 'Administrator' : 'Signed in'}</div>
-					<a role="menuitem" href="/account" onclick={() => (menuOpen = false)}>Change password</a>
+					<div class="who muted">{TIER_LABEL[session.user.tier] ?? 'Signed in'}</div>
+					<a role="menuitem" href="/account" onclick={() => (menuOpen = false)}>My account</a>
 					<button role="menuitem" onclick={doSignOut}>Sign out</button>
 				</div>
 			{/if}
-		{:else if session.loaded && !page.url.pathname.startsWith('/login')}
-			<a class="signin" href="/login?next={encodeURIComponent(page.url.pathname + page.url.search)}">Sign in</a>
+		{:else if session.loaded && !onAuthPage}
+			<a class="signin" href="/login?next={nextParam}">Sign in</a>
+			<a class="signin signup" href="/signup?next={nextParam}">Create account</a>
 		{/if}
 	</div>
 </header>
@@ -165,6 +175,8 @@
 	.account {
 		position: relative;
 		flex: none;
+		display: flex;
+		gap: 8px;
 	}
 	.signin {
 		padding: 6px 14px;
@@ -178,6 +190,21 @@
 	.signin:hover {
 		border-color: var(--accent);
 		color: var(--accent);
+	}
+	.signup {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: #fff;
+	}
+	.signup:hover {
+		color: #fff;
+		filter: brightness(1.08);
+	}
+	@media (max-width: 640px) {
+		.signin {
+			padding: 5px 9px;
+			font-size: 13px;
+		}
 	}
 	.user {
 		display: flex;

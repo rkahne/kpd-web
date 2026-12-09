@@ -17,6 +17,8 @@
 	import CountyPicker from '#lib/components/CountyPicker.svelte';
 	import CandidateTotals from '#lib/components/CandidateTotals.svelte';
 	import ResultsTable from '#lib/components/ResultsTable.svelte';
+	import StarToggle from '#lib/components/StarToggle.svelte';
+	import { setStarred, starredFor, withStarred } from '#lib/lists.svelte.ts';
 
 	let years = $state<YearInfo[]>([]);
 	let year = $state<number | null>(null);
@@ -37,6 +39,8 @@
 	let loadingResults = $state(false);
 	let error = $state<string | null>(null);
 
+	// The user's starred races first (in every year they appear)
+	const pickerGroups = $derived(withStarred(groups));
 	const elections = $derived(years.find((y) => y.year === year)?.elections ?? []);
 	// A contest choice ("BOARD OF EDUCATION ... — Fayette County") limits everything
 	// to its counties; `counties` is the user's narrower pick within that (empty = all).
@@ -207,8 +211,20 @@
 			</div>
 
 			<div>
-				<span class="label">Race</span>
-				<RacePicker {groups} selected={choice} onselect={setRace} disabled={loadingRaces || !groups.length} />
+				<div class="race-label">
+					<span class="label">Race</span>
+					{#if choice && year != null}
+						{@const c = choice}
+						{@const y = year}
+						<StarToggle
+							on={!!starredFor(c)}
+							labels={['☆ Star', '★ Starred']}
+							title="Star this race"
+							ontoggle={(on) => setStarred(c, y, election, on)}
+						/>
+					{/if}
+				</div>
+				<RacePicker groups={pickerGroups} selected={choice} onselect={setRace} disabled={loadingRaces || !groups.length} />
 			</div>
 
 			<div class="row2">
@@ -267,6 +283,21 @@
 {/if}
 
 <style>
+	.race-label {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 4px;
+	}
+	.race-label .label {
+		margin: 0;
+	}
+	.race-label :global(.star) {
+		height: 26px;
+		padding: 0 9px;
+		font-size: 13px;
+	}
 	.layout {
 		display: grid;
 		grid-template-columns: minmax(300px, 360px) 1fr;

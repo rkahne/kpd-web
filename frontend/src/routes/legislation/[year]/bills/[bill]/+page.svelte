@@ -3,6 +3,8 @@
 	import SponsorList from '#lib/components/leg/SponsorList.svelte';
 	import BillStatus from '#lib/components/leg/BillStatus.svelte';
 	import ChamberVote from '#lib/components/leg/ChamberVote.svelte';
+	import StarToggle from '#lib/components/StarToggle.svelte';
+	import { isTracked, setTracked } from '#lib/lists.svelte.ts';
 
 	let { data } = $props();
 	const b = $derived(data.bill);
@@ -22,7 +24,15 @@
 			<h1 class="page-title">{fmtBill(b.bill_num)}</h1>
 			<p class="bill-title">{b.title}</p>
 		</div>
-		<a class="btn lrc" href={b.lrc_url} target="_blank" rel="noopener">View on LRC ↗</a>
+		<div class="actions">
+			<StarToggle
+				on={isTracked(data.year, b.bill_num)}
+				labels={['☆ Track', '★ Tracking']}
+				title="Track {fmtBill(b.bill_num)}"
+				ontoggle={(on) => setTracked(data.year, b.bill_num, on, b)}
+			/>
+			<a class="btn lrc" href={b.lrc_url} target="_blank" rel="noopener">View on LRC ↗</a>
+		</div>
 	</div>
 	<BillStatus {...b} {origin} />
 	{#if b.last_action}<p class="muted last">Last action: {b.last_action}</p>{/if}
@@ -66,6 +76,12 @@
 </section>
 
 <style>
+	.actions {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		flex-wrap: wrap;
+	}
 	.crumbs {
 		font-size: 13px;
 		margin-bottom: 10px;

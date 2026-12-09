@@ -5,6 +5,9 @@
 	import { billSlug, fmtBill } from '#lib/format.ts';
 	import SponsorList from '#lib/components/leg/SponsorList.svelte';
 	import BillStatus from '#lib/components/leg/BillStatus.svelte';
+	import StarToggle from '#lib/components/StarToggle.svelte';
+	import { session } from '#lib/auth.svelte.ts';
+	import { isTracked, lists, setTracked } from '#lib/lists.svelte.ts';
 
 	let { data } = $props();
 
@@ -19,6 +22,8 @@
 	let kind = $state<Kind>((p.get('type') as Kind) ?? 'bill');
 	let status = $state<Status>((p.get('status') as Status) ?? 'all');
 	let party = $state<PartyFilter>((p.get('party') as PartyFilter) ?? 'any');
+	let trackedOnly = $state(p.get('tracked') === '1');
+	const trackedHere = $derived(lists.bills.filter((b) => b.year === data.year).length);
 	let limit = $state(50);
 	let expanded = $state<string | null>(null);
 
@@ -65,6 +70,7 @@
 				(kind === 'all' || b.type === kind) &&
 				matchesStatus(b) &&
 				matchesParty(b) &&
+				(!trackedOnly || isTracked(data.year, b.bill_num)) &&
 				terms.every((t) => haystack.get(b.bill_num)!.includes(t))
 		);
 	});
@@ -77,6 +83,7 @@
 		if (kind !== 'bill') q.set('type', kind);
 		if (status !== 'all') q.set('status', status);
 		if (party !== 'any') q.set('party', party);
+		if (trackedOnly) q.set('tracked', '1');
 		const search = q.size ? `?${q}` : '';
 		if (search !== page.url.search)
 			goto(`${page.url.pathname}${search}`, { state: {}, shallow: true, replace: true });
@@ -124,12 +131,20 @@
 			<option value="bipartisan">Bipartisan sponsors</option>
 		</select>
 	</div>
-	<p class="count muted">{filtered.length.toLocaleString()} of {data.bills.length.toLocaleString()}</p>
+	<div class="countrow">
+		<p class="count muted">{filtered.length.toLocaleString()} of {data.bills.length.toLocaleString()}</p>
+		{#if session.user}
+			<button class="btn tracked" aria-pressed={trackedOnly} onclick={() => (trackedOnly = !trackedOnly)}>
+				★ Tracked only{trackedHere ? ` (${trackedHere})` : ''}
+			</button>
+		{/if}
+	</div>
 
 	<div class="scroll">
 		<table class="list-table">
 			<thead>
 				<tr>
+					<th class="c-star"><span class="sr-only">Track</span></th>
 					<th class="c-bill">Bill</th>
 					<th>Title &amp; last action</th>
 					<th class="c-spon">Sponsors</th>
@@ -139,6 +154,15 @@
 			<tbody>
 				{#each filtered.slice(0, limit) as b (b.bill_num)}
 					<tr>
+						<td class="c-star">
+							<StarToggle
+								compact
+								on={isTracked(data.year, b.bill_num)}
+								labels={['☆', '★']}
+								title="Track {fmtBill(b.bill_num)}"
+								ontoggle={(on) => setTracked(data.year, b.bill_num, on, b)}
+							/>
+						</td>
 						<td class="c-bill"><a class="bill" href="/legislation/{data.year}/bills/{billSlug(b.bill_num)}">{fmtBill(b.bill_num)}</a></td>
 						<td>
 							<div class="title">{b.title}</div>
@@ -158,7 +182,7 @@
 						<td class="c-status"><BillStatus {...b} origin={b.chamber} /></td>
 					</tr>
 				{:else}
-					<tr><td colspan="4" class="muted empty">No bills match these filters.</td></tr>
+					<tr><td colspan="5" class="muted empty">{trackedOnly && !trackedHere ? 'You aren’t tracking any bills in this session yet: use ☆ to track one.' : 'No bills match these filters.'}</td></tr>
 				{/each}
 			</tbody>
 		</table>
@@ -186,9 +210,31 @@
 		gap: 10px;
 		align-items: center;
 	}
-	.count {
+	.countrow {
+		display: flex;
+		align-items: center;
+		gap: 12px;
 		margin: 10px 0;
+	}
+	.count {
+		margin: 0;
 		font-size: 13px;
+	}
+	.tracked[aria-pressed='true'] {
+		border-color: #c99c14;
+		background: color-mix(in srgb, #f4dc7a 30%, var(--surface));
+	}
+	.c-star {
+		width: 28px;
+		padding-right: 0;
+		text-align: center;
+	}
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
 	}
 	.scroll {
 		overflow-x: auto;

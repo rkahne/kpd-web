@@ -5,6 +5,8 @@ export interface Me {
 	id: number;
 	username: string;
 	is_admin: boolean;
+	/** free = self-registered (personal lists only); subscriber = granted features */
+	tier: 'free' | 'subscriber' | 'admin';
 	features: string[];
 	/** null for admins (all districts) */
 	districts: Record<string, string[]> | null;
@@ -37,6 +39,13 @@ export async function refreshSession(): Promise<Me | null> {
 
 export async function signIn(username: string, password: string): Promise<Me> {
 	const me = await call<Me>('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+	session.user = me;
+	session.loaded = true;
+	return me;
+}
+
+export async function signUp(username: string, password: string, website = ''): Promise<Me> {
+	const me = await call<Me>('/auth/signup', { method: 'POST', body: JSON.stringify({ username, password, website }) });
 	session.user = me;
 	session.loaded = true;
 	return me;

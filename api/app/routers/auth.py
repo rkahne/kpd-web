@@ -19,6 +19,8 @@ if not settings.session_secret:
     log.warning("KPD_SESSION_SECRET not set: using a random key; sessions end when the API restarts")
 
 limiter = auth.LoginLimiter()
+# New accounts per IP: a few per hour is plenty for people, little use to a bot
+signup_limiter = auth.LoginLimiter(limit=5, window=60 * 60)
 
 
 @dataclass
@@ -41,6 +43,7 @@ class User:
             "id": self.id,
             "username": self.username,
             "is_admin": self.is_admin,
+            "tier": auth.tier(self.is_admin, self.features),
             "features": sorted(auth.FEATURES if self.is_admin else self.features),
             "districts": None if self.is_admin else {t: sorted(n, key=_num_key) for t, n in self.districts.items()},
         }
@@ -113,6 +116,40 @@ def login(body: Login, request: Request, response: Response) -> dict:
     limiter.reset(*keys)
     _set_cookie(response, rows[0]["id"], rows[0]["password_hash"])
     return _load_user(rows[0]["id"]).public()
+
+
+class Signup(BaseModel):
+    username: str
+    password: str
+    # Honeypot: hidden in the form, so only bots fill it in
+    website: str = ""
+
+
+@router.post("/signup")
+def signup(body: Signup, request: Request, response: Response) -> dict:
+    """Self-service Free account: personal lists (tracked bills, starred races).
+    Subscriber features are granted by an admin on the Admin page."""
+    ip = f"ip:{request.client.host if request.client else '?'}"
+    if body.website:
+        raise HTTPException(400, "Couldn't create the account.")
+    if signup_limiter.blocked(ip):
+        raise HTTPException(429, "Too many new accounts from this network. Try again in an hour.")
+    username = body.username.strip()
+    if problem := auth.username_problem(username) or auth.password_problem(body.password, username):
+        raise HTTPException(400, problem)
+    if fetch_all("SELECT 1 FROM app_users WHERE lower(username) = lower(%s)", (username,)):
+        raise HTTPException(409, "That username is taken.")
+    signup_limiter.fail(ip)
+    pw_hash = auth.hash_password(body.password)
+    with transaction() as cur:
+        cur.execute("""INSERT INTO app_users (username, password_hash, is_admin) VALUES (%s, %s, false)
+                       ON CONFLICT (username) DO NOTHING RETURNING id""", (username, pw_hash))
+        row = cur.fetchone()
+    if row is None:
+        raise HTTPException(409, "That username is taken.")
+    log.info("new free account %r", username)
+    _set_cookie(response, row["id"], pw_hash)
+    return _load_user(row["id"]).public()
 
 
 @router.post("/logout")

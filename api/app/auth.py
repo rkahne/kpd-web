@@ -15,6 +15,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import time
 from collections import defaultdict, deque
@@ -38,6 +39,7 @@ DISTRICT_TYPES: dict[str, str] = {
 }
 
 MIN_PASSWORD_LENGTH = 10
+USERNAME_RE = re.compile(r"[A-Za-z0-9._@+-]{3,50}")
 # Runs when the username doesn't exist, so response time doesn't reveal which
 # usernames are valid.
 _DUMMY_HASH = bcrypt.hashpw(b"not-a-real-password", bcrypt.gensalt(rounds=12, prefix=b"2a"))
@@ -64,6 +66,19 @@ def password_problem(password: str, username: str = "") -> str | None:
     if username and password.lower() == username.lower():
         return "Password can't be the same as the username."
     return None
+
+
+def username_problem(username: str) -> str | None:
+    """Reason a new username is unacceptable, or None."""
+    if not USERNAME_RE.fullmatch(username):
+        return "Username must be 3-50 characters: letters, numbers, and . _ @ + -"
+    return None
+
+
+def tier(is_admin: bool, features) -> str:
+    """Account level: 'admin', 'subscriber' (granted any protected feature), or
+    'free' (self-registered; personal lists only)."""
+    return "admin" if is_admin else "subscriber" if features else "free"
 
 
 def _b64(data: bytes) -> str:
@@ -108,7 +123,8 @@ def new_secret() -> str:
 
 
 class LoginLimiter:
-    """At most `limit` failed logins per key (username / IP) per `window` seconds."""
+    """At most `limit` events (failed logins, sign-ups) per key (username / IP)
+    per `window` seconds."""
 
     def __init__(self, limit: int = 8, window: float = 15 * 60):
         self.limit, self.window = limit, window
