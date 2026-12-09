@@ -16,7 +16,19 @@ Election = Literal["general", "primary"]
 @router.get("/years")
 def years() -> list[dict]:
     """Years with data, newest first, and the election types each one has."""
-    rows = fetch_all("SELECT DISTINCT year, election FROM election_data")
+    # Loose index scan: hop from one (year, election) to the next through
+    # idx_election_data_year_race instead of reading all ~1.6M rows (1.1 s).
+    # Needs that index (data-raw/add_election_indexes.R in the R repo); without
+    # it this is far SLOWER than a plain DISTINCT.
+    rows = fetch_all(
+        """WITH RECURSIVE y AS (
+             (SELECT year, election FROM election_data ORDER BY year, election LIMIT 1)
+             UNION ALL
+             SELECT n.year, n.election FROM y, LATERAL (
+               SELECT year, election FROM election_data e
+               WHERE (e.year, e.election) > (y.year, y.election)
+               ORDER BY year, election LIMIT 1) n)
+           SELECT year, election FROM y""")
     out: dict[int, list[str]] = {}
     for r in rows:
         out.setdefault(int(r["year"]), []).append(r["election"])
