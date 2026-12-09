@@ -182,7 +182,7 @@
 						<td class="c-status"><BillStatus {...b} origin={b.chamber} /></td>
 					</tr>
 				{:else}
-					<tr><td colspan="5" class="muted empty">{trackedOnly && !trackedHere ? 'You aren’t tracking any bills in this session yet: use ☆ to track one.' : 'No bills match these filters.'}</td></tr>
+					<tr><td colspan="5" class="muted empty">{trackedOnly && !lists.loaded ? 'Loading your tracked bills…' : trackedOnly && !trackedHere ? 'You aren’t tracking any bills in this session yet: use ☆ to track one.' : 'No bills match these filters.'}</td></tr>
 				{/each}
 			</tbody>
 		</table>

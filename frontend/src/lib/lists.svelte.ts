@@ -26,8 +26,10 @@ export interface StarredRace {
 	election: 'general' | 'primary';
 }
 
-export const lists = $state<{ userId: number | null; bills: TrackedBill[]; races: StarredRace[] }>({
+export const lists = $state<{ userId: number | null; loaded: boolean; bills: TrackedBill[]; races: StarredRace[] }>({
 	userId: null,
+	/** false while the signed-in user's lists are being fetched */
+	loaded: false,
 	bills: [],
 	races: []
 });
@@ -39,6 +41,7 @@ export async function loadLists(): Promise<void> {
 	lists.userId = id;
 	lists.bills = [];
 	lists.races = [];
+	lists.loaded = id == null;
 	if (id == null) return;
 	const [bills, races] = await Promise.all([
 		authedCall<TrackedBill[]>('/me/bills'),
@@ -47,6 +50,7 @@ export async function loadLists(): Promise<void> {
 	if (lists.userId === id) {
 		lists.bills = bills;
 		lists.races = races;
+		lists.loaded = true;
 	}
 }
 
